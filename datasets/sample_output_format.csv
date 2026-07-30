@@ -1,0 +1,5 @@
+video_name,timestamp_seconds,event_type,vehicle_class,track_id,direction
+cars.mp4,4.83,line_cross,car,17,top_to_bottom
+cars.mp4,7.21,line_cross,truck,24,top_to_bottom
+cars.mp4,9.42,line_cross,car,31,top_to_bottom
+cars.mp4,15.66,line_cross,car,18,top_to_bottom

@@ -1,0 +1,2 @@
+video_name,duration_seconds,fps,resolution,count_direction,description
+cars.mp4,60,50,1280x720,top_to_bottom,Count vehicles crossing the line from top to bottom

@@ -1,0 +1,7 @@
+{
+  "cars.mp4": {
+    "line": [[220, 420], [1080, 420]],
+    "count_direction": "top_to_bottom",
+    "description": "Count vehicles crossing the line from top to bottom"
+  }
+}
