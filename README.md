@@ -177,27 +177,42 @@ Direction = top_to_bottom
 
 ---
 
-# Installation
 
-Clone the repository
+
+## Installation
+
+Clone the repository:
 
 ```bash
 git clone https://github.com/akashgadde05/AetherEdge-Vehicle-Counting.git
-
 cd AetherEdge-Vehicle-Counting
 ```
 
-Install dependencies
+Create a virtual environment (recommended):
+
+```bash
+python -m venv venv
+```
+
+Activate it:
+
+**Windows**
+```bash
+venv\Scripts\activate
+```
+
+**Linux/macOS**
+```bash
+source venv/bin/activate
+```
+
+Install dependencies:
 
 ```bash
 pip install -r requirements.txt
 ```
 
----
-
-# Run the Application
-
-Launch the Streamlit dashboard
+Run the application:
 
 ```bash
 streamlit run app.py
