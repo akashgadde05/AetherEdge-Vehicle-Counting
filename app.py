@@ -38,12 +38,14 @@ def main() -> None:
     # 2. Header Section
     st.title(f"{config.streamlit.PAGE_ICON} {config.streamlit.PAGE_TITLE}")
     st.markdown(
-        """
-        Welcome to the production-quality **Vehicle Counting and Flow Analysis** dashboard.
-        This system runs deep learning vehicle detection and spatial tracking to count crossing events
-        along a predefined virtual boundary line.
-        """
-    )
+    """
+    Welcome to the **Vehicle Counting and Flow Analysis** dashboard.
+
+    This application was developed as a solution for the **AetherEdge Vehicle Counting Challenge** under the Student Builders Program.
+
+    The system uses **YOLOv8** for vehicle detection, **ByteTrack** for multi-object tracking, and a virtual line-crossing algorithm to count unique car crossings while generating annotated videos, alerts, and event logs.
+    """
+)
     st.divider()
 
     # 3. Sidebar Panel Configuration (Configuration Settings Display Only)
