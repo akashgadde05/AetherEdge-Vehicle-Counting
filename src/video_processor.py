@@ -12,7 +12,7 @@ import numpy as np
 import supervision as sv
 from loguru import logger
 
-from config import AppConfig, config
+from app_config import AppConfig, config
 from src.counting.counter import CrossingEvent, VehicleCounter
 from src.detection.detector import VehicleDetector
 from src.tracking.tracker import VehicleTracker

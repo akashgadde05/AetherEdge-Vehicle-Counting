@@ -11,7 +11,7 @@ import numpy as np
 import supervision as sv
 from loguru import logger
 
-from config import AppConfig, config
+from app_config import AppConfig, config
 
 
 @dataclass(frozen=True)

@@ -6,7 +6,7 @@ to CSV, generates console alerts, and displays a summary of the results.
 
 from loguru import logger
 
-from config import config
+from app_config import config
 from src.reporting.alerts import AlertManager
 from src.reporting.logger import EventLogger
 from src.video_processor import VideoProcessor

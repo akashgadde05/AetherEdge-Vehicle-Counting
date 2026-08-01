@@ -10,7 +10,7 @@ from pathlib import Path
 import pandas as pd
 from loguru import logger
 
-from config import AppConfig, config
+from app_config import AppConfig, config
 from src.counting.counter import CrossingEvent
 
 

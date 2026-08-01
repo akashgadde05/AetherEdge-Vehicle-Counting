@@ -9,7 +9,7 @@ import time
 import streamlit as st
 import pandas as pd
 
-from config import config
+from app_config import config
 from src.reporting.alerts import AlertManager
 from src.reporting.logger import EventLogger
 from src.video_processor import VideoProcessor

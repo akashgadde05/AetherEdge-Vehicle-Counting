@@ -12,7 +12,7 @@ import supervision as sv
 from loguru import logger
 from ultralytics import YOLO
 
-from config import AppConfig, config
+from app_config import AppConfig, config
 
 
 class VehicleDetector:

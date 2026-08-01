@@ -7,7 +7,7 @@ and associates detections across frames to maintain unique identity trajectories
 import supervision as sv
 from loguru import logger
 
-from config import AppConfig, config
+from app_config import AppConfig, config
 
 
 class VehicleTracker:
