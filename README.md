@@ -1,6 +1,6 @@
 # 🚗 AetherEdge Vehicle Counting and Flow Analysis
 
-A production-ready Computer Vision application developed for the **AetherEdge Vehicle Counting Challenge** under the **AetherEdge Student Builders Program**.
+ **AetherEdge Vehicle Counting Challenge** under the **AetherEdge Student Builders Program**.
 
 The system detects vehicles using **YOLOv8**, tracks them using **ByteTrack**, counts unique vehicle crossings across a configurable virtual line, generates real-time alerts and event logs, produces an annotated output video, and provides an interactive **Streamlit** dashboard.
 
@@ -63,7 +63,7 @@ AetherEdge-Vehicle-Counting/
 ├── config.py
 ├── requirements.txt
 ├── README.md
-│
+│── runtime.txt
 ├── models/
 │   └── yolov8n.pt
 │

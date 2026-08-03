@@ -25,6 +25,24 @@ def get_processor() -> VideoProcessor:
     return VideoProcessor(app_config=config)
 
 
+def reset_session_state() -> None:
+    """Clears all processing-related session state keys to reset the dashboard."""
+    keys_to_clear = [
+        "processed",
+        "total_count",
+        "events",
+        "output_video_path",
+        "csv_path",
+        "elapsed_time",
+        "alerts",
+        "video_bytes",
+        "csv_bytes",
+    ]
+    for key in keys_to_clear:
+        if key in st.session_state:
+            del st.session_state[key]
+
+
 def main() -> None:
     """Entry point to configure and render the Streamlit user interface dashboard."""
     # 1. Page Configuration using parameters from AppConfig
@@ -59,6 +77,12 @@ def main() -> None:
     st.sidebar.metric(label="Crossing Line Y", value=f"y = {config.counting.LINE_COORDINATES[0][1]}")
     st.sidebar.metric(label="Target Direction", value=config.counting.DIRECTION.replace("_", " ").title())
 
+    # Reset Button in Sidebar
+    st.sidebar.divider()
+    if st.sidebar.button("🔄 Reset Dashboard", use_container_width=True):
+        reset_session_state()
+        st.rerun()
+
     # Main dashboard container
     dashboard_container = st.container()
 
@@ -72,6 +96,7 @@ def main() -> None:
 
         st.divider()
 
+        # --- Processing Logic ---
         if process_button:
             # 4. Processing Video Pipeline with progress spinner & elapsed time tracking
             with st.spinner("Processing video frames... This may take a moment depending on hardware."):
@@ -98,91 +123,22 @@ def main() -> None:
                     alert_manager = AlertManager()
                     alerts = alert_manager.generate_alerts(events)
 
-                    # 5. Render Metric Cards (including processing latency)
-                    st.success("🎉 Video Processing Completed Successfully!")
-                    
-                    metric_col1, metric_col2, metric_col3, metric_col4 = st.columns(4)
-                    with metric_col1:
-                        st.metric(label="Total Crossed Count", value=total_count)
-                    with metric_col2:
-                        st.metric(label="Total Alerts Generated", value=len(alerts))
-                    with metric_col3:
-                        st.metric(label="Events Logged", value=len(events))
-                    with metric_col4:
-                        st.metric(label="Processing Time", value=f"{elapsed_time:.1f}s")
+                    # Read video and CSV bytes for download buttons
+                    with open(output_video_path, "rb") as video_file:
+                        video_bytes = video_file.read()
+                    with open(csv_path, "rb") as csv_file:
+                        csv_bytes = csv_file.read()
 
-                    st.divider()
-
-                    # 6. Tab Layout for polished content rendering
-                    tab_video, tab_logs, tab_alerts = st.tabs([
-                        "📹 Video & Downloads",
-                        "📊 Event Logs",
-                        "🚨 System Alerts"
-                    ])
-
-                    with tab_video:
-                        video_col, download_col = st.columns([2, 1])
-
-                        with video_col:
-                            st.subheader("📹 Annotated Output Video")
-                            # Reads the exported video file and serves it for web playback
-                            try:
-                                with open(output_video_path, "rb") as video_file:
-                                    video_bytes = video_file.read()
-                                st.video(video_bytes)
-                            except Exception as ve:
-                                st.error(f"Could not load output video for visualization: {ve}")
-
-                        with download_col:
-                            st.subheader("📥 Export Deliverables")
-                            st.write("Download generated video data and event CSV logs:")
-                            
-                            # Annotated Video Download Button
-                            try:
-                                with open(output_video_path, "rb") as video_file:
-                                    video_download_bytes = video_file.read()
-                                st.download_button(
-                                    label="Download Annotated Video (MP4)",
-                                    data=video_download_bytes,
-                                    file_name=config.output.ANNOTATED_VIDEO_NAME,
-                                    mime="video/mp4",
-                                    use_container_width=True
-                                )
-                            except Exception as e:
-                                st.error(f"Annotated video download unavailable: {e}")
-
-                            # Event Log CSV Download Button
-                            try:
-                                with open(csv_path, "rb") as csv_file:
-                                    csv_download_bytes = csv_file.read()
-                                st.download_button(
-                                    label="Download Events Log (CSV)",
-                                    data=csv_download_bytes,
-                                    file_name=config.output.CSV_LOG_NAME,
-                                    mime="text/csv",
-                                    use_container_width=True
-                                )
-                            except Exception as e:
-                                st.error(f"Event log download unavailable: {e}")
-
-                    with tab_logs:
-                        st.subheader("📊 Event Logger Output")
-                        if events:
-                            event_dicts = [asdict(e) for e in events]
-                            events_df = pd.DataFrame(event_dicts)
-                            with st.expander("View Event Log Table", expanded=True):
-                                st.dataframe(events_df, use_container_width=True)
-                        else:
-                            st.info("No events registered to log.")
-
-                    with tab_alerts:
-                        st.subheader("🚨 Generated System Alerts")
-                        if alerts:
-                            alert_list_md = "\n".join([f"- `{a}`" for a in alerts])
-                            with st.expander("View Alert Warning Logs", expanded=True):
-                                st.markdown(alert_list_md)
-                        else:
-                            st.info("No alerts generated.")
+                    # Store everything in session state
+                    st.session_state.processed = True
+                    st.session_state.total_count = total_count
+                    st.session_state.events = events
+                    st.session_state.output_video_path = output_video_path
+                    st.session_state.csv_path = csv_path
+                    st.session_state.elapsed_time = elapsed_time
+                    st.session_state.alerts = alerts
+                    st.session_state.video_bytes = video_bytes
+                    st.session_state.csv_bytes = csv_bytes
 
                 except Exception as e:
                     st.exception(e)
@@ -190,6 +146,94 @@ def main() -> None:
                         f"An error occurred while executing the vehicle counting pipeline: {e}. "
                         "Please check backend server logs for more details."
                     )
+
+        # --- Display Logic ---
+        if st.session_state.get("processed", False):
+            # Retrieve from session state
+            total_count = st.session_state.total_count
+            events = st.session_state.events
+            output_video_path = st.session_state.output_video_path
+            elapsed_time = st.session_state.elapsed_time
+            alerts = st.session_state.alerts
+            video_bytes = st.session_state.video_bytes
+            csv_bytes = st.session_state.csv_bytes
+
+            # 5. Render Metric Cards (including processing latency)
+            st.success("🎉 Video Processing Completed Successfully!")
+            
+            metric_col1, metric_col2, metric_col3, metric_col4 = st.columns(4)
+            with metric_col1:
+                st.metric(label="Total Crossed Count", value=total_count)
+            with metric_col2:
+                st.metric(label="Total Alerts Generated", value=len(alerts))
+            with metric_col3:
+                st.metric(label="Events Logged", value=len(events))
+            with metric_col4:
+                st.metric(label="Processing Time", value=f"{elapsed_time:.1f}s")
+
+            st.divider()
+
+            # 6. Tab Layout for polished content rendering
+            tab_video, tab_logs, tab_alerts = st.tabs([
+                "📹 Video & Downloads",
+                "📊 Event Logs",
+                "🚨 System Alerts"
+            ])
+
+            with tab_video:
+                video_col, download_col = st.columns([2, 1])
+
+                with video_col:
+                    st.subheader("📹 Annotated Output Video")
+                    # Uses the stored video bytes for playback
+                    try:
+                        st.video(video_bytes)
+                    except Exception as ve:
+                        st.error(f"Could not load output video for visualization: {ve}")
+
+                with download_col:
+                    st.subheader("📥 Export Deliverables")
+                    st.write("Download generated video data and event CSV logs:")
+                    
+                    # Annotated Video Download Button (uses stored bytes, no reprocessing)
+                    st.download_button(
+                        label="Download Annotated Video (MP4)",
+                        data=video_bytes,
+                        file_name=config.output.ANNOTATED_VIDEO_NAME,
+                        mime="video/mp4",
+                        use_container_width=True,
+                        key="download_video"
+                    )
+
+                    # Event Log CSV Download Button (uses stored bytes, no reprocessing)
+                    st.download_button(
+                        label="Download Events Log (CSV)",
+                        data=csv_bytes,
+                        file_name=config.output.CSV_LOG_NAME,
+                        mime="text/csv",
+                        use_container_width=True,
+                        key="download_csv"
+                    )
+
+            with tab_logs:
+                st.subheader("📊 Event Logger Output")
+                if events:
+                    event_dicts = [asdict(e) for e in events]
+                    events_df = pd.DataFrame(event_dicts)
+                    with st.expander("View Event Log Table", expanded=True):
+                        st.dataframe(events_df, use_container_width=True)
+                else:
+                    st.info("No events registered to log.")
+
+            with tab_alerts:
+                st.subheader("🚨 Generated System Alerts")
+                if alerts:
+                    alert_list_md = "\n".join([f"- `{a}`" for a in alerts])
+                    with st.expander("View Alert Warning Logs", expanded=True):
+                        st.markdown(alert_list_md)
+                else:
+                    st.info("No alerts generated.")
+
         else:
             # Default view when the page launches without clicking the process button
             st.info("👈 Click the 'Process Video' button above to start frame pipeline computations.")

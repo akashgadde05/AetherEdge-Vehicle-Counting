@@ -99,7 +99,7 @@ class OutputConfig:
 class StreamlitConfig:
     """Configures the web metrics dashboard visualization settings."""
 
-    PAGE_TITLE: str = "AetherEdge Traffic Control Dashboard"
+    PAGE_TITLE: str = "Vehicle Counting & Flow Analysis Dashboard"
     PAGE_ICON: str = "🚗"
     LAYOUT: str = "wide"
     INITIAL_SIDEBAR_STATE: str = "expanded"
